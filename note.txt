@@ -1,0 +1,36 @@
+
+my-new-project/
+├── config/         # Database & third-party setup (e.g. database.go)
+├── models/         # GORM database table structs
+├── dto/            # Request inputs & clean JSON response structs
+├── controllers/    # Route handlers (business logic)
+├── middlewares/    # Auth & role checks
+├── routes/         # Gin route definitions
+├── utils/          # Helpers (JWT, password hash, validation error formatter)
+├── .env            # DB_URL, JWT_SECRET (never commit this!)
+├── .gitignore      # Ignore .env and compiled binaries
+├── go.mod
+└── main.go
+
+
+- go mod init selling
+- create main.go file
+- go run . -> running app
+- go get -u github.com/gin-gonic/gin -> add gin framework
+- go get -u gorm.io/gorm -> add gorm framework
+- go get -u gorm.io/driver/postgres -> add postgres driver
+- go get -u github.com/joho/godotenv -> add godotenv framework
+- login to neon database use google acccount nurulraws@gmail.com
+- go get -u github.com/golang-jwt/jwt/v5 -> add jwt framework
+- go get -u golang.org/x/crypto/bcrypt -> add bcrypt framework
+- go install github.com/air-verse/air@latest -> install air for auto compiled after save
+- run air init on terminal
+- run air to run project
+- go get github.com/gin-contrib/cors
+
+
+*Referensi https://console.neon.tech/app/projects/restless-art-39476292
+
+
+
+
