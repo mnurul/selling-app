@@ -30,7 +30,97 @@ my-new-project/
 
 
 *Referensi https://console.neon.tech/app/projects/restless-art-39476292
-*Referensi
+*Referensi https://app.notion.com/p/Selling-app-43100776910280c9b469c0ceae881937
+*Referensi http://localhost:8081/api
 
+
+*One-to-One	
+- 1 Orang ↔ 1 KTP	
+- Di tabel anak (UNIQUE) 
+- Users ↔ UserProfiles (tabel anak)
+
+type User struct {
+	gorm.Model
+	Name    string
+	Profile UserProfile `gorm:"foreignKey:UserId"`
+}
+
+type UserProfile struct {
+	gorm.Model
+	Address string
+	UserId  uint `gorm:"unique"` // Wajib unique agar tidak bisa dipakai user lain
+}
+
+
+*One-to-Many
+- 1 Ibu ↔ Banyak Anak	
+- Di tabel anak (Many)	
+- Users ↔ Products, Customers ↔ Orders
+
+type Customer struct {
+	gorm.Model
+	Name   string
+	Orders []Order `gorm:"foreignKey:CustomerId"` // 1 Customer punya BANYAK Order
+}
+
+type Order struct {
+	gorm.Model
+	OrderCode  string
+	CustomerId uint // Foreign Key ditaruh di sini
+}
+
+
+*Many-to-Many	
+- Banyak Siswa ↔ Banyak Mapel	
+- Di tabel perantara (pivot)	
+- Orders ↔ Products (via order_items)
+
+// 1. Tabel Header Transaksi (Induk)
+type Orders struct {
+	gorm.Model
+	OrderCode  string       `gorm:"unique" json:"order_code"`
+	CustomerId int          `json:"customer_id"`
+	Customer   Customers    `gorm:"foreignKey:CustomerId" json:"customer"`
+	TotalPrice int          `json:"total_price"`
+	OrderItems []OrderItems `gorm:"foreignKey:OrderId" json:"order_items"` // 1 Order punya banyak Item
+}
+
+// 2. Tabel Detail Item (Pivot Table dengan kolom tambahan)
+type OrderItems struct {
+	gorm.Model
+	OrderId   int      `json:"order_id"`
+	ProductId int      `json:"product_id"`
+	Product   Products `gorm:"foreignKey:ProductId" json:"product"` // Relasi ke produk
+	Qty       int      `json:"qty"`
+	Price     int      `json:"price"`    // Harga satuan saat dibeli
+	Subtotal  int      `json:"subtotal"` // Qty * Price
+}
+
+// 3. Tabel Master Produk (Induk 2)
+type Products struct {
+	gorm.Model
+	ProductCode string       `gorm:"unique" json:"product_code"`
+	ProductName string       `json:"product_name"`
+	Stock       int          `json:"stock"`
+	Price       int          `json:"price"`
+	IsActive    int          `json:"is_active"`
+	UserId      int          `json:"user_id"`
+	User        Users        `gorm:"foreignKey:UserId" json:"user"`
+	OrderItems  []OrderItems `gorm:"foreignKey:ProductId" json:"order_items,omitempty"` // 1 Produk bisa muncul di banyak OrderItems
+}
+
+var order models.Orders
+
+config.DB.
+	Preload("Customer", func(db *gorm.DB) *gorm.DB {
+		return db.Select("id", "customer_code", "customer_name")
+	}).
+	Preload("OrderItems", func(db *gorm.DB) *gorm.DB {
+		return db.Select("id", "order_id", "product_id", "qty", "price", "subtotal")
+	}).
+	Preload("OrderItems.Product", func(db *gorm.DB) *gorm.DB {
+		return db.Select("id", "product_code", "product_name")
+	}).
+	First(&order, paramsId)
 
 

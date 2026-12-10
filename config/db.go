@@ -29,7 +29,7 @@ func ConnectDB() {
 	}
 
 	// add new table to migration
-	err = database.AutoMigrate(&models.Products{}, models.Suppliers{}, models.Warehouses{}, models.Customers{}, models.Users{})
+	err = database.AutoMigrate(&models.IcItem{}, models.Suppliers{}, models.IcLoc{}, models.Customers{}, models.Users{}, models.IcGrp{}, models.IcUnit{}, models.IcItemUnit{})
 
 	if err != nil {
 		log.Fatal("Failed to migrate database", err)
